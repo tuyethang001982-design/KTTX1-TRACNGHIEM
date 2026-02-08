@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giáo dục Kinh tế và Pháp luật 12 - Chinh Phục Đỉnh Cao</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #a855f7;
+            --success: #22c55e;
+            --error: #ef4444;
+            --bg-dark: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        body { 
+            margin: 0; 
+            padding: 0; 
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            font-family: 'Inter', sans-serif; 
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        .bg-blob {
+            position: absolute; width: 500px; height: 500px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(168, 85, 247, 0.2));
+            filter: blur(80px); border-radius: 50%; z-index: -1;
+        }
+        .blob-1 { top: -100px; left: -100px; }
+        .blob-2 { bottom: -100px; right: -100px; }
+
+        .slide-container {
+            width: 90vw; max-width: 1000px; height: 85vh; max-height: 700px;
+            background-color: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            padding: 40px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow-y: auto;
+        }
+
+        .slide-container.active { display: flex; animation: slideUp 0.6s ease-out; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.5rem; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; margin: 0; text-align: center; line-height: 1.2; letter-spacing: -1px; }
+        .slide-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.6rem; color: var(--text-main); margin-bottom: 20px; display: flex; align-items: center; gap: 15px; font-weight: 700; }
+        .slide-title::before { content: ''; width: 6px; height: 32px; background: var(--primary); border-radius: 10px; }
+
+        .progress-container { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: rgba(0,0,0,0.05); }
+        .progress-bar { height: 100%; background: linear-gradient(to right, var(--primary), var(--secondary)); width: 0%; }
+        
+        .timer-circle {
+            position: absolute; top: 20px; right: 25px; width: 50px; height: 50px;
+            border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border: 2px solid #f1f5f9;
+            font-family: 'Plus Jakarta Sans'; font-weight: 800; color: var(--primary); font-size: 1.1rem;
+            z-index: 10;
+        }
+
+        .question-box { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
+        .question-text { font-size: 1.3rem; font-weight: 700; color: #1e293b; margin-bottom: 25px; line-height: 1.5; }
+        
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .option-btn {
+            background: white; border: 2px solid #f1f5f9; border-radius: 18px;
+            padding: 18px 22px; font-size: 1rem; text-align: left; cursor: pointer;
+            display: flex; align-items: center; color: var(--text-main); font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        .option-btn:hover:not(:disabled) { 
+            border-color: var(--primary); background: #f8faff; 
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -5px rgba(99, 102, 241, 0.2);
+        }
+        .option-btn:disabled { cursor: default; }
+        
+        .option-btn.correct { background: #dcfce7 !important; border-color: var(--success) !important; color: #166534; }
+        .option-btn.wrong { background: #fee2e2 !important; border-color: var(--error) !important; color: #991b1b; }
+
+        .option-label { 
+            width: 32px; height: 32px; background: #f1f5f9; color: var(--primary); 
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 8px; margin-right: 15px; font-weight: 800; flex-shrink: 0;
+        }
+        .option-btn.correct .option-label { background: var(--success); color: white; }
+        .option-btn.wrong .option-label { background: var(--error); color: white; }
+
+        .btn-main {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; padding: 15px 40px; font-size: 1.1rem; font-weight: 800;
+            border: none; border-radius: 18px; cursor: pointer;
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+            text-transform: uppercase;
+        }
+        
+        .input-group { margin-bottom: 20px; width: 100%; max-width: 400px; align-self: center; }
+        .input-group label { display: block; font-weight: 700; margin-bottom: 8px; color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
+        .input-group input { 
+            width: 100%; padding: 15px; border: 2px solid #f1f5f9; border-radius: 15px; 
+            font-size: 1rem; outline: none; background: #f8fafc;
+        }
+
+        .score-circle {
+            width: 140px; height: 140px; border-radius: 50%; border: 6px solid var(--primary);
+            margin: 20px auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: white; box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .score-val { font-size: 3rem; font-weight: 800; color: var(--primary); line-height: 1; }
+
+        #syncStatus { font-weight: 700; margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--secondary); }
+        .spinner { width: 18px; height: 18px; border: 3px solid rgba(0,0,0,0.1); border-top-color: var(--secondary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .manual-send-btn {
+            display: none; margin-top: 15px; background: var(--success); color: white;
+            padding: 12px 24px; border-radius: 12px; text-decoration: none; font-weight: 700;
+            text-align: center;
+        }
+
+        @media (max-width: 850px) {
+            .options-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 1.8rem; }
+            .slide-container { height: 95vh; padding: 20px; padding-top: 50px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-blob blob-1"></div>
+<div class="bg-blob blob-2"></div>
+
+<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+<div class="slide-container active" id="slideStart">
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+        <div style="background: rgba(99,102,241,0.1); padding: 6px 16px; border-radius: 100px; color: var(--primary); font-weight: 700; font-size: 0.8rem; margin-bottom: 10px;">GIÁO DỤC KINH TẾ VÀ PHÁP LUẬT 12</div>
+        <h1>SỞ HỮU TÀI SẢN, THUẾ<br>& QUYỀN KINH DOANH</h1>
+        <div style="margin: 25px 0;">
+            <i class="fas fa-random fa-4x" style="color: var(--primary); opacity: 0.8;"></i>
+        </div>
+        <button class="btn-main" onclick="goToSlide('slideInfo')">BẮT ĐẦU <i class="fas fa-play" style="margin-left: 10px;"></i></button>
+    </div>
+</div>
+
+<div class="slide-container" id="slideInfo">
+    <h2 class="slide-title">Thông tin thí sinh</h2>
+    <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+        <div class="input-group">
+            <label>Họ và tên:</label>
+            <input type="text" id="studentName" placeholder="Nhập đầy đủ họ tên">
+        </div>
+        <div class="input-group">
+            <label>Lớp học:</label>
+            <input type="text" id="studentClass" placeholder="Ví dụ: 12A1">
+        </div>
+        <button class="btn-main" style="align-self: center;" onclick="startQuiz()">VÀO THI NGAY</button>
+    </div>
+</div>
+
+<div class="slide-container" id="slideQuiz">
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="timer-circle" id="timerDisplay">30</div>
+    <h2 class="slide-title" id="qNumber">Câu 1 / 20</h2>
+    <div class="question-box">
+        <div class="question-text" id="qText">Đang tải...</div>
+        <div class="options-grid" id="qOptions"></div>
+    </div>
+</div>
+
+<div class="slide-container" id="slideResult">
+    <h2 class="slide-title">Kết quả thi</h2>
+    <div style="text-align: center; display: flex; flex-direction: column; align-items: center;">
+        <h3 id="resName" style="font-size: 1.5rem; margin: 0;">...</h3>
+        <p id="resClass" style="font-size: 1rem; color: var(--text-muted); margin: 5px 0 15px 0;">...</p>
+        
+        <div class="score-circle">
+            <div class="score-val" id="resScore">0</div>
+            <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">ĐIỂM SỐ</div>
+        </div>
+
+        <div style="display: flex; gap: 30px; margin: 15px 0;">
+            <div>
+                <div style="font-weight: 800; font-size: 1.2rem;" id="resCorrect">0/20</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Câu đúng</div>
+            </div>
+            <div>
+                <div style="font-weight: 800; font-size: 1.2rem;" id="resTime">...</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Thời gian</div>
+            </div>
+        </div>
+        
+        <div id="syncStatus">
+            <span class="spinner"></span> Đang đồng bộ kết quả...
+        </div>
+
+        <a id="manualLink" href="#" target="_blank" class="manual-send-btn">XÁC NHẬN GỬI ĐIỂM</a>
+    </div>
+</div>
+
+<script>
+    const FORM_ID = "1FAIpQLSfmqcWZamD9JusfDryPkZHLrDv4dOg5BtYIApXqekjRtIBgjg";
+    const ENTRY_NAME = "entry.1426868416"; 
+    const ENTRY_CLASS = "entry.691088046"; 
+    const ENTRY_SCORE = "entry.1735929345"; 
+    const GOOGLE_FORM_ACTION = `https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`;
+
+    const rawQuestions = [
+        { q: "Quyền sở hữu tài sản của công dân bao gồm các quyền nào sau đây?", a: ["Chiếm hữu, sử dụng và mua bán", "Chiếm hữu, sử dụng và định đoạt", "Sử dụng, tặng cho và tiêu hủy", "Chi phối, quản lý và cho mượn"], c: 1 },
+        { q: "Quyền của chủ thể tự mình nắm giữ, quản lý, chi phối trực tiếp tài sản được gọi là gì?", a: ["Quyền sử dụng", "Quyền định đoạt", "Quyền chiếm hữu", "Quyền thừa kế"], c: 2 },
+        { q: "Quyền khai thác công dụng, hưởng hoa lợi, lợi tức từ tài sản là nội dung của", a: ["quyền chiếm hữu", "quyền sử dụng", "quyền định đoạt", "quyền quản lý"], c: 1 },
+        { q: "Quyền quyết định số phận thực tế và số phận pháp lý của tài sản là", a: ["quyền sử dụng", "quyền chiếm hữu", "quyền định đoạt", "quyền khai thác"], c: 2 },
+        { q: "Đối tượng nào sau đây được gọi là tài sản theo quy định của pháp luật?", a: ["Sức lao động của con người", "Vật, tiền, giấy tờ có giá và quyền tài sản", "Các giá trị đạo đức lối sống", "Các quan hệ tình cảm gia đình"], c: 1 },
+        { q: "Người không phải là chủ sở hữu chỉ có quyền định đoạt tài sản khi nào?", a: ["Khi có nhu cầu cá nhân", "Khi được chủ sở hữu ủy quyền", "Khi đang cầm giữ tài sản đó", "Khi tài sản đó bị bỏ quên"], c: 1 },
+        { q: "Trong quá trình kinh doanh, nếu phát sinh các khoản thuế, người sản xuất có nghĩa vụ nào?", a: ["Kê khai trung thực, chính xác", "Hoàn thuế để gia tăng lợi nhuận", "Che giấu làm sai lệch hồ sơ", "Khiếu nại quyền lợi về thuế"], c: 0 },
+        { q: "Quyền của người nộp thuế không thể hiện ở việc mọi công dân đều được", a: ["Cung cấp thông tin về nộp thuế", "Hoàn thuế nếu có đủ điều kiện", "Từ chối nộp thuế nếu có nhu cầu", "Giữ bí mật thông tin nộp thuế"], c: 2 },
+        { q: "Theo quy định pháp luật, quyền kinh doanh không thể hiện ở việc doanh nghiệp được", a: ["Nộp thuế đầy đủ theo quy định", "Lựa chọn địa điểm sản xuất", "Mở rộng quy mô sản xuất", "Tuyển dụng lao động phù hợp"], c: 0 },
+        { q: "Hành vi nào dưới đây không vi phạm quy định pháp luật về nộp thuế?", a: ["Tố cáo hành vi vi phạm về thuế", "Chiếm đoạt và sử dụng tiền thuế", "Gây phiền hà cho người nộp thuế", "Sử dụng mã số thuế sai mục đích"], c: 0 },
+        { q: "Người chiếm hữu tài sản không có căn cứ pháp luật nhưng ngay tình thì", a: ["Bị xử lý hình sự ngay lập tức", "Được bảo vệ quyền lợi trong điều kiện nhất định", "Phải tiêu hủy tài sản đó ngay", "Không có bất kỳ quyền lợi nào"], c: 1 },
+        { q: "Khi chủ sở hữu ủy quyền cho người khác quản lý tài sản, người được ủy quyền có quyền", a: ["Bán tài sản mà không cần hỏi ý kiến", "Nắm giữ, chi phối tài sản trong phạm vi ủy quyền", "Thay đổi hoàn toàn cấu trúc tài sản", "Xác lập quyền sở hữu mới cho bản thân"], c: 1 },
+        { q: "Hành vi nào dưới đây vi phạm nghĩa vụ của công dân về thuế?", a: ["Lập hồ sơ hủy vật tư khác thực tế", "Thay đổi thông tin hồ sơ thuế", "Trốn thuế, gian lận thuế", "Ghi hóa đơn khi bán hàng"], c: 2 },
+        { q: "Hành vi chiếm đoạt số tiền thuê nhà đã thanh toán trước vi phạm điều gì?", a: ["Quyền định đoạt của chủ nhà", "Nghĩa vụ tôn trọng tài sản của người khác", "Quyền chiếm hữu hợp pháp", "Quyền tự do kinh doanh"], c: 1 },
+        { q: "Để bảo vệ quyền người nộp thuế, pháp luật nghiêm cấm hành vi nào?", a: ["Lợi dụng chiếm đoạt tiền thuế", "Khiếu nại liên quan đến thuế", "Tố cáo hành vi vi phạm về thuế", "Cung cấp thông tin về thuế"], c: 0 },
+        { q: "Sự khác biệt cơ bản giữa quyền sử dụng và quyền định đoạt là", a: ["Sử dụng là bán, định đoạt là khai thác", "Sử dụng là khai thác giá trị, định đoạt là quyết định sự tồn tại", "Sử dụng cho chủ sở hữu, định đoạt cho tất cả", "Sử dụng là nắm giữ, định đoạt là hưởng hoa lợi"], c: 1 },
+        { q: "Chị H nộp hồ sơ đăng kí và được cấp giấy phép mở công ti may là thực hiện", a: ["Nâng cao năng lực cạnh tranh", "Chủ động tìm kiếm thị trường", "Chủ động mở rộng quy mô", "Lựa chọn hình thức kinh doanh"], c: 3 },
+        { q: "Việc anh S đập vỡ điện thoại của anh P (đang trong tay anh S) là hành vi", a: ["Thực hiện đúng quyền định đoạt", "Vi phạm nghĩa vụ tôn trọng tài sản của người khác", "Bảo vệ bí mật cá nhân hợp pháp", "Thực hiện quyền chiếm hữu ngay tình"], c: 1 },
+        { q: "Do làm ăn có lãi, doanh nghiệp X quyết định mở rộng thêm quy mô sản xuất là thực hiện", a: ["Mở rộng quy mô kinh doanh", "Quyền kinh doanh đúng ngành nghề", "Quyền tự chủ đăng kí kinh doanh", "Quyền định đoạt tài sản kinh doanh"], c: 0 },
+        { q: "Công dân thực hiện quyền định đoạt tài sản trong trường hợp nào sau đây?", a: ["Đang lái xe ô tô đi làm", "Đem tặng chiếc xe đạp cũ cho người nghèo", "Lau chùi, bảo dưỡng tivi hàng ngày", "Cất tiền vào két sắt để dành"], c: 1 }
+    ];
+
+    let questions = []; 
+    let currentQ = 0; let score = 0; let correctCount = 0; let timer;
+    let sName = "", sClass = "";
+
+    // Hàm xáo trộn mảng (Fisher-Yates Shuffle)
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function goToSlide(id) {
+        document.querySelectorAll('.slide-container').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function startQuiz() {
+        sName = document.getElementById('studentName').value.trim();
+        sClass = document.getElementById('studentClass').value.trim();
+        if (!sName || !sClass) { alert("Vui lòng điền đủ thông tin!"); return; }
+        
+        // 1. Xáo trộn danh sách câu hỏi
+        questions = shuffleArray([...rawQuestions]);
+        
+        // 2. Xáo trộn đáp án của từng câu hỏi
+        questions = questions.map(item => {
+            const originalOptions = item.a.map((text, index) => ({ text, isCorrect: index === item.c }));
+            const shuffledOptions = shuffleArray([...originalOptions]);
+            const newCorrectIndex = shuffledOptions.findIndex(opt => opt.isCorrect);
+            return {
+                q: item.q,
+                a: shuffledOptions.map(opt => opt.text),
+                c: newCorrectIndex
+            };
+        });
+
+        currentQ = 0; score = 0; correctCount = 0;
+        goToSlide('slideQuiz');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        clearInterval(timer);
+        const q = questions[currentQ];
+        document.getElementById('progressBar').style.width = `${((currentQ + 1) / questions.length) * 100}%`;
+        document.getElementById('qNumber').innerText = `Câu ${currentQ + 1} / ${questions.length}`;
+        document.getElementById('qText').innerText = q.q;
+        
+        const optionsDiv = document.getElementById('qOptions');
+        optionsDiv.innerHTML = "";
+        q.a.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = "option-btn";
+            btn.innerHTML = `<span class="option-label">${String.fromCharCode(65 + i)}</span> ${opt}`;
+            btn.onclick = () => selectOption(i, btn);
+            optionsDiv.appendChild(btn);
+        });
+
+        let timeLeft = 30;
+        document.getElementById('timerDisplay').innerText = timeLeft;
+        document.getElementById('timerDisplay').style.color = "var(--primary)";
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timerDisplay').innerText = timeLeft;
+            if(timeLeft <= 5) document.getElementById('timerDisplay').style.color = "var(--error)";
+            if(timeLeft <= 0) { clearInterval(timer); nextQuestion(); }
+        }, 1000);
+    }
+
+    function selectOption(idx, btn) {
+        clearInterval(timer);
+        const q = questions[currentQ];
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true);
+
+        if (idx === q.c) {
+            btn.classList.add('correct');
+            score += 0.5;
+            correctCount++;
+        } else {
+            btn.classList.add('wrong');
+            allBtns[q.c].classList.add('correct');
+        }
+        setTimeout(nextQuestion, 1200);
+    }
+
+    function nextQuestion() {
+        currentQ++;
+        if (currentQ < questions.length) loadQuestion();
+        else showFinalResult();
+    }
+
+    function showFinalResult() {
+        goToSlide('slideResult');
+        const finalScore = score.toFixed(1);
+        document.getElementById('resName').innerText = "Thí sinh: " + sName;
+        document.getElementById('resClass').innerText = "Lớp: " + sClass;
+        document.getElementById('resScore').innerText = finalScore;
+        document.getElementById('resCorrect').innerText = `${correctCount}/20`;
+        document.getElementById('resTime').innerText = new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+        sendToGoogleForm(finalScore);
+    }
+
+    function sendToGoogleForm(finalScore) {
+        const form = document.createElement('form');
+        form.method = "POST";
+        form.action = GOOGLE_FORM_ACTION;
+        form.target = "hidden_iframe";
+
+        const data = {
+            [ENTRY_NAME]: sName,
+            [ENTRY_CLASS]: sClass,
+            [ENTRY_SCORE]: finalScore
+        };
+
+        for (const key in data) {
+            const input = document.createElement('input');
+            input.type = "hidden";
+            input.name = key;
+            input.value = data[key];
+            form.appendChild(input);
+        }
+
+        document.body.appendChild(form);
+        
+        try {
+            form.submit();
+            const manualUrl = `https://docs.google.com/forms/d/e/${FORM_ID}/viewform?usp=pp_url&${ENTRY_NAME}=${encodeURIComponent(sName)}&${ENTRY_CLASS}=${encodeURIComponent(sClass)}&${ENTRY_SCORE}=${encodeURIComponent(finalScore)}&submit=Submit`;
+            document.getElementById('manualLink').href = manualUrl;
+
+            setTimeout(() => {
+                document.getElementById('syncStatus').innerHTML = "✅ Đã lưu kết quả!";
+                document.getElementById('syncStatus').style.color = "var(--success)";
+                document.getElementById('manualLink').style.display = "inline-block";
+                document.body.removeChild(form);
+            }, 3000);
+        } catch (e) {
+            document.getElementById('syncStatus').innerText = "⚠️ Cần gửi thủ công.";
+            document.getElementById('manualLink').style.display = "inline-block";
+        }
+    }
+</script>
+</body>
+</html>
